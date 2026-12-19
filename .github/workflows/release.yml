@@ -20,7 +20,7 @@ env:
   # The Flytrap that validates the rules (compiles every expression and runs every test).
   FLYTRAP_VERSION: v0.3.0
   # Public half of FEED_SIGNING_KEY; the same key is built into Flytrap (internal/feed BuiltinKeys).
-  FEED_PUBLIC_KEY: dAFV0sULpvZzpWwjdKwtqNmksbpMH/SeLYycqX7ZTN0=
+  FEED_PUBLIC_KEY: 6edJFLR8NDCFcPDzk1e+Zz1SbZuLT8isIIKkjHRx6WE=
 
 jobs:
   release:
