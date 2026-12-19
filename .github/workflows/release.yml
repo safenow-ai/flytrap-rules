@@ -58,7 +58,9 @@ jobs:
         run: |
           if [ -z "$FEED_SIGNING_KEY" ]; then echo "::error::the FEED_SIGNING_KEY secret is not set"; exit 1; fi
           args=(build --version "$VERSION" --out dist)
-          if [ -n "${PREVIOUS:-}" ]; then args+=(--previous "$PREVIOUS"); fi
+          # The first release is the baseline every install starts from, so its high-confidence rules
+          # may enforce; every later release goes through the log-first rollout checks.
+          if [ -n "${PREVIOUS:-}" ]; then args+=(--previous "$PREVIOUS"); else args+=(--initial); fi
           go run ./scripts/build-bundle "${args[@]}"
           go run ./scripts/build-bundle verify --public-key "$FEED_PUBLIC_KEY" "dist/bundle-$VERSION.tar.gz"
       - name: Publish

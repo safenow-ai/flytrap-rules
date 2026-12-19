@@ -30,4 +30,14 @@ jobs:
           go install "github.com/safenow-ai/flytrap/cmd/flytrap@${FLYTRAP_VERSION}"
           flytrap rules test rules/
       - name: Build an unsigned bundle (structure and rollout checks)
-        run: go run ./scripts/build-bundle build --out dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Compare with the latest release, as the release job does; before the first release the
+          # baseline rules (--initial) may enforce.
+          if tag=$(gh release view --json tagName -q .tagName 2>/dev/null); then
+            mkdir -p prev && gh release download "$tag" --pattern 'bundle-*.tar.gz' --dir prev
+            go run ./scripts/build-bundle build --out dist --previous "$(ls prev/bundle-*.tar.gz)"
+          else
+            go run ./scripts/build-bundle build --out dist --initial
+          fi
