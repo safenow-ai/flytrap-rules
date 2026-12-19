@@ -1,0 +1,25 @@
+id: FT-1003
+version: 1
+name: AI training or search crawler
+description: >
+  A crawler that collects pages for model training or AI search (GPTBot, ClaudeBot, CCBot,
+  Bytespider, PerplexityBot, ...). Not an attack; recorded so agent traffic is visible.
+severity: info
+phase: request
+expression: >
+  ua_matches("gptbot|oai-searchbot|claudebot|anthropic-ai|ccbot|bytespider|perplexitybot|meta-externalagent|amazonbot|cohere-ai|ai2bot|diffbot|youbot|timpibot")
+evidence: [ai_agent]
+score: 0.5
+action: log
+mode: log
+tags: [agent, crawler]
+tests:
+  - name: GPTBot
+    match: true
+    request: {path: /blog, ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"}
+  - name: ClaudeBot
+    match: true
+    request: {path: /, ua: "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"}
+  - name: Bingbot
+    match: false
+    request: {path: /, ua: "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"}

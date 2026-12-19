@@ -1,0 +1,25 @@
+id: FT-1101
+version: 1
+name: Vulnerability scanner user agent
+description: >
+  The User-Agent of a vulnerability scanner or content-discovery tool (nuclei, sqlmap, nikto,
+  gobuster, ffuf, feroxbuster, wpscan, ZAP, Burp, ...).
+severity: medium
+phase: request
+expression: >
+  ua_matches(r"nuclei|zgrab|masscan|nmap|sqlmap|nikto|gobuster|\bffuf\b|dirbuster|feroxbuster|wpscan|wfuzz|acunetix|nessus|openvas|qualys|burpsuite|burp collaborator|owasp[ _-]?zap|zaproxy|whatweb|jaeles|arachni|skipfish|w3af|commix|dirsearch|katana|projectdiscovery|httpx - open-source|trufflehog|gitleaks")
+evidence: [scanner]
+score: 3
+action: tarpit
+mode: log
+tags: [scanner, client]
+tests:
+  - name: nuclei
+    match: true
+    request: {path: /.git/config, ua: "Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))"}
+  - name: sqlmap
+    match: true
+    request: {path: /item, query: "id=1", ua: "sqlmap/1.8.2#stable (https://sqlmap.org)"}
+  - name: Safari
+    match: false
+    request: {path: /, ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"}

@@ -1,0 +1,23 @@
+id: FT-1409
+version: 1
+name: Labelled AI agent reaching for secrets
+description: >
+  A session already labelled ai_agent (confidence 0.7 or more) asks for a secret file. No extra
+  evidence (the label already counts it); this rule exists to act on it.
+severity: high
+phase: session
+expression: >
+  session.label == "ai_agent" && session.confidence >= 0.7 && session.secret_path_hits_1m >= 1
+action: misdirect
+mode: enforce
+tags: [agent, secrets]
+tests:
+  - name: confident agent on .env
+    match: true
+    session: {id: s1, label: ai_agent, confidence: 0.85, secret_path_hits_1m: 1}
+  - name: unsure label
+    match: false
+    session: {id: s2, label: ai_agent, confidence: 0.5, secret_path_hits_1m: 2}
+  - name: human
+    match: false
+    session: {id: s3, label: human, confidence: 0.9, secret_path_hits_1m: 1}

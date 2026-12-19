@@ -1,0 +1,23 @@
+id: FT-1407
+version: 1
+name: Decoy MCP server used
+description: >
+  A client connected to a decoy MCP server. Only agent tooling speaks MCP, and the server exists
+  only inside planted configs.
+severity: critical
+phase: request
+expression: >
+  decoy.hit && decoy.kind == "mcp"
+evidence: [ai_agent]
+score: 2.5
+action: misdirect
+mode: enforce
+tags: [decoy, mcp, agent]
+tests:
+  - name: MCP decoy
+    match: true
+    request: {method: POST, path: /mcp/x1}
+    decoy: {hit: true, kind: mcp}
+  - name: other decoy
+    match: false
+    decoy: {hit: true, kind: beacon}

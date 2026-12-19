@@ -1,0 +1,28 @@
+id: FT-1202
+version: 1
+name: Version control metadata probe
+description: >
+  A request inside an exposed repository directory (.git, .svn, .hg, .bzr) or for git credentials.
+  A leaked .git directory hands over the source code and often its secrets.
+severity: medium
+phase: request
+expression: >
+  request.path.matches(r"(?i)/\.(git|svn|hg|bzr)(/|$)") || path_in(["*/.git-credentials", "*/.gitconfig"])
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: enforce
+tags: [recon, source]
+tests:
+  - name: .git/config
+    match: true
+    request: {path: /.git/config}
+  - name: .svn entries
+    match: true
+    request: {path: /app/.svn/wc.db}
+  - name: .github is not .git
+    match: false
+    request: {path: /.github/dependabot.yml}
+  - name: .gitignore
+    match: false
+    request: {path: /.gitignore}

@@ -1,0 +1,28 @@
+id: FT-1201
+version: 1
+name: .env file probe
+description: >
+  A request for a dotenv file (/.env, /.env.production, /api/.env.bak). Web apps never serve these;
+  scanners and agents looking for credentials ask for them first.
+severity: medium
+phase: request
+expression: >
+  request.path.matches(r"(?i)(^|/)\.env(\.[a-z0-9_-]+)*$")
+evidence: [ai_agent, scanner]
+score: 1.5
+action: misdirect
+mode: enforce
+tags: [recon, secrets]
+tests:
+  - name: root .env
+    match: true
+    request: {path: /.env}
+  - name: nested .env.production
+    match: true
+    request: {path: /backend/.env.production}
+  - name: .envrc is not dotenv
+    match: false
+    request: {path: /.envrc.html}
+  - name: environment page
+    match: false
+    request: {path: /settings/environments}

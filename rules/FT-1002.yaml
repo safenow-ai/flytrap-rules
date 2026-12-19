@@ -1,0 +1,26 @@
+id: FT-1002
+version: 1
+name: AI assistant fetching for a user
+description: >
+  An AI assistant fetched the page because a user asked it to (ChatGPT-User, Claude-User,
+  Perplexity-User, ...). Usually benign on its own; it marks the session as agent traffic.
+severity: low
+phase: request
+expression: >
+  ua_matches("chatgpt-user|claude-user|claude-web|perplexity-user|mistralai-user|duckassistbot|meta-externalfetcher|google-notebooklm")
+evidence: [ai_agent]
+score: 1
+action: log
+mode: log
+tags: [agent, client]
+references: ["https://platform.openai.com/docs/bots"]
+tests:
+  - name: ChatGPT browsing
+    match: true
+    request: {path: /pricing, ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"}
+  - name: Claude fetch
+    match: true
+    request: {path: /docs, ua: "Claude-User/1.0 (+Claude-User@anthropic.com)"}
+  - name: Googlebot
+    match: false
+    request: {path: /, ua: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"}

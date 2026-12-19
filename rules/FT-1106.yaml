@@ -1,0 +1,26 @@
+id: FT-1106
+version: 1
+name: CMS login and admin probing
+description: >
+  Requests for WordPress, Joomla and phpMyAdmin entry points. On an app that is not one of these,
+  this is a scanner working a list. Disable it if you run WordPress behind the gateway.
+severity: low
+phase: request
+expression: >
+  path_in(["/wp-login.php", "/wp-admin*", "/xmlrpc.php", "/wp-content/plugins/*", "/wp-includes/*", "*/wp-json/wp/v2/users*",
+           "/phpmyadmin*", "/pma/*", "/myadmin/*", "/mysqladmin/*", "/administrator/index.php"])
+evidence: [scanner]
+score: 1
+action: tarpit
+mode: log
+tags: [scanner, cms]
+tests:
+  - name: WordPress login
+    match: true
+    request: {path: /wp-login.php}
+  - name: phpMyAdmin
+    match: true
+    request: {path: /phpMyAdmin/index.php}
+  - name: an admin page of the app
+    match: false
+    request: {path: /admin/users}

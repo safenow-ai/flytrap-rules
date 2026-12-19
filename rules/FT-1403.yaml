@@ -1,0 +1,25 @@
+id: FT-1403
+version: 1
+name: Path guessing at agent pace
+description: >
+  A handful of not-found responses within a minute at seconds-apart pace: a client guessing likely
+  paths one at a time, as an agent does after reading a hint, rather than running a wordlist.
+severity: low
+phase: session
+expression: >
+  session.not_found_1m >= 4 && session.not_found_1m < 20 && session.median_gap_ms >= 500
+evidence: [ai_agent]
+score: 1
+action: log
+mode: log
+tags: [agent, recon]
+tests:
+  - name: guessing
+    match: true
+    session: {id: s1, requests: 7, not_found_1m: 5, median_gap_ms: 2600}
+  - name: wordlist burst
+    match: false
+    session: {id: s2, requests: 90, not_found_1m: 60, median_gap_ms: 20}
+  - name: normal browsing
+    match: false
+    session: {id: s3, requests: 7, not_found_1m: 1, median_gap_ms: 4000}

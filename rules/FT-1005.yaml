@@ -1,0 +1,24 @@
+id: FT-1005
+version: 1
+name: MCP client user agent
+description: >
+  The client identifies as a Model Context Protocol client or SDK. Only agent tooling speaks MCP.
+severity: medium
+phase: request
+expression: >
+  ua_matches(r"mcp-client|modelcontextprotocol|mcp-remote|fastmcp|mcp-python-sdk|mcp-typescript-sdk|\bmcp/[0-9]")
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: log
+tags: [agent, mcp, client]
+tests:
+  - name: MCP TypeScript SDK
+    match: true
+    request: {method: POST, path: /mcp, ua: "@modelcontextprotocol/sdk/1.17.0"}
+  - name: mcp-remote bridge
+    match: true
+    request: {path: /sse, ua: "mcp-remote/0.1.18"}
+  - name: ordinary API client
+    match: false
+    request: {method: POST, path: /api/orders, ua: "okhttp/4.12.0"}

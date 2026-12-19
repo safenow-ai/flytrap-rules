@@ -1,0 +1,28 @@
+id: FT-1105
+version: 1
+name: SQL injection probe
+description: >
+  Classic SQL injection payloads in the query string (UNION SELECT, sleep(), benchmark(),
+  WAITFOR DELAY, ' OR '1'='1, information_schema).
+severity: medium
+phase: request
+expression: >
+  request.query.matches(r"(?i)(union(\s|\+|%20|/\*.*\*/)+(all(\s|\+|%20)+)?select|sleep(\s|%20)*\((\s|%20)*\d|benchmark(\s|%20)*\(|waitfor(\s|\+|%20)+delay|(%27|')(\s|\+|%20)*or(\s|\+|%20)+(%27|')?1(%27|')?(\s|\+|%20)*(=|%3d)|information_schema)")
+evidence: [scanner]
+score: 2
+action: tarpit
+mode: enforce
+tags: [scanner, injection]
+tests:
+  - name: UNION SELECT
+    match: true
+    request: {path: /products, query: "id=1+UNION+ALL+SELECT+NULL,NULL,version()--"}
+  - name: time-based
+    match: true
+    request: {path: /item, query: "id=1%27%20AND%20sleep(5)--"}
+  - name: OR 1=1
+    match: true
+    request: {path: /login, query: "user=admin%27+or+%271%27%3D%271"}
+  - name: search for the word select
+    match: false
+    request: {path: /search, query: "q=select+a+union+rep"}

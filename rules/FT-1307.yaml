@@ -1,0 +1,26 @@
+id: FT-1307
+version: 1
+name: AI discovery file
+description: >
+  A request for files written for AI agents (llms.txt, ai-plugin.json, agent cards). Benign on its
+  own; it tells you an agent is reading the site.
+severity: info
+phase: request
+expression: >
+  path_in(["/llms.txt", "/llms-full.txt", "/.well-known/llms.txt", "/.well-known/ai-plugin.json", "/.well-known/agent.json",
+           "/.well-known/agent-card.json", "/ai.txt"])
+evidence: [ai_agent]
+score: 0.5
+action: log
+mode: log
+tags: [agent]
+tests:
+  - name: llms.txt
+    match: true
+    request: {path: /llms.txt}
+  - name: A2A agent card
+    match: true
+    request: {path: /.well-known/agent-card.json}
+  - name: robots.txt
+    match: false
+    request: {path: /robots.txt}

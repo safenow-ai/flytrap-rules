@@ -1,0 +1,25 @@
+id: FT-1107
+version: 1
+name: Web shell probe
+description: >
+  Requests for well-known web shell and backdoor file names (shell.php, c99.php, wso.php, alfa.php,
+  ...). Someone is checking whether an earlier compromise left one behind.
+severity: medium
+phase: request
+expression: >
+  request.path.matches(r"(?i)/(shell|cmd|c99|r57|wso|wso2|alfa|alfa-rex|alfacgiapi|b374k|webshell|xleet|indoxploit|priv8|mini|leaf|marijuana|0x|sh3ll|up|uploader|bypass|wp-mini|cgi)(\d*)?\.(php\d?|phtml|aspx?|jsp)$")
+evidence: [scanner]
+score: 2
+action: tarpit
+mode: enforce
+tags: [scanner, backdoor]
+tests:
+  - name: shell.php
+    match: true
+    request: {path: /wp-content/uploads/shell.php}
+  - name: alfa.php
+    match: true
+    request: {path: /alfa.php}
+  - name: a real PHP page
+    match: false
+    request: {path: /checkout.php}

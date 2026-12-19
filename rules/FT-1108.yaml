@@ -1,0 +1,27 @@
+id: FT-1108
+version: 1
+name: Debug and admin endpoint probe
+description: >
+  Requests for framework debug, metrics and admin endpoints that leak configuration or secrets
+  (Spring actuator, pprof, server-status, Symfony profiler, Laravel Telescope, Jolokia, phpinfo).
+severity: medium
+phase: request
+expression: >
+  path_in(["/actuator*", "*/actuator/env", "*/actuator/heapdump", "/debug/pprof*", "/server-status*", "/server-info*",
+           "/_profiler*", "/jolokia*", "/telescope*", "/_debugbar*", "/phpinfo.php", "/info.php", "/elmah.axd", "/trace.axd",
+           "/__debug__/*", "/debug/vars", "/console/login/loginform.jsp", "/manager/html*", "/solr/admin*"])
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: log
+tags: [recon, debug]
+tests:
+  - name: actuator env
+    match: true
+    request: {path: /actuator/env}
+  - name: pprof
+    match: true
+    request: {path: /debug/pprof/heap}
+  - name: health endpoint
+    match: false
+    request: {path: /healthz}

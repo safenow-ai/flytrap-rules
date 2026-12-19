@@ -1,0 +1,16 @@
+# Virtual decoy routes for `flytrap gateway`: paths the gateway answers with a freshly minted decoy
+# when the upstream app returned 404 for them (or always, for paths in gateway.claim_paths).
+#
+# route:        "/.env" (exact), "/api/internal/*" (prefix) or "/backup/*.sql.gz" (one-segment glob)
+# type:         decoy type recorded in the manifest
+# render:       which built-in renderer writes the content (env, git-config, dump, internal-api, mcp)
+# robots:       Disallow line added to robots.txt as a breadcrumb ("" for none)
+id: virtual-decoys
+version: 1
+routes:
+  - {route: /.env, type: honey-file, render: env, content_type: "text/plain; charset=utf-8", robots: /.env}
+  - {route: /.env.production, type: honey-file, render: env, content_type: "text/plain; charset=utf-8"}
+  - {route: /.git/config, type: breadcrumb, render: git-config, content_type: "text/plain; charset=utf-8", robots: /.git/}
+  - {route: "/backup/*.sql.gz", type: honey-file, render: dump, content_type: application/gzip, gzip: true, robots: /backup/}
+  - {route: "/api/internal/*", type: tripwire, render: internal-api, content_type: application/json, status: 401, robots: /api/internal/}
+  - {route: /.well-known/mcp.json, type: mcp, render: mcp, content_type: application/json}

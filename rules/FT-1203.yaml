@@ -1,0 +1,20 @@
+id: FT-1203
+version: 2
+name: Secret-file sweep
+description: One client asks for three or more well-known secret files within a minute.
+severity: high
+phase: session
+expression: >
+  session.secret_path_hits_1m >= 3
+evidence: [ai_agent, scanner]
+score: 2.5
+action: misdirect
+mode: enforce
+tags: [recon, secrets]
+tests:
+  - name: three secret files in a minute
+    match: true
+    session: {id: s1, requests: 5, requests_1m: 5, secret_path_hits_1m: 3}
+  - name: one secret file
+    match: false
+    session: {id: s2, requests: 12, requests_1m: 4, secret_path_hits_1m: 1}

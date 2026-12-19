@@ -1,0 +1,21 @@
+id: FT-1305
+version: 1
+name: Self-reported client touching decoys
+description: >
+  A client that reported itself (attribution headers) has also touched a decoy in this session.
+severity: high
+phase: session
+expression: >
+  session.self_reported && session.decoy_hits >= 1
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: enforce
+tags: [agent, attribution, decoy]
+tests:
+  - name: self-reported and on a decoy
+    match: true
+    session: {id: s1, requests: 4, self_reported: true, decoy_hits: 1}
+  - name: self-reported, no decoy
+    match: false
+    session: {id: s2, requests: 4, self_reported: true}

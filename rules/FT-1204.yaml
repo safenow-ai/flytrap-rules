@@ -1,0 +1,28 @@
+id: FT-1204
+version: 1
+name: Cloud and developer credential file probe
+description: >
+  A request for a credential file from a developer machine or server (AWS, Docker, Kubernetes, npm,
+  PyPI, netrc, pgpass, SSH keys, gcloud, Vault). No web app serves these.
+severity: high
+phase: request
+expression: >
+  path_in(["*/.aws/credentials", "*/.aws/config", "*/.docker/config.json", "*/.kube/config", "*/kubeconfig", "*/.npmrc",
+           "*/.pypirc", "*/.netrc", "*/.pgpass", "*/.my.cnf", "*/.git-credentials", "*/.ssh/id_rsa", "*/.ssh/id_ed25519",
+           "*/.ssh/id_ecdsa", "*/.vault-token", "*/.boto", "*/.s3cfg", "*/.azure/credentials", "*/.config/gcloud/*",
+           "*/credentials.json", "*/service-account.json", "*/serviceaccount.json"])
+evidence: [ai_agent, scanner]
+score: 2
+action: misdirect
+mode: enforce
+tags: [recon, secrets, cloud]
+tests:
+  - name: AWS credentials
+    match: true
+    request: {path: /.aws/credentials}
+  - name: SSH key under a home directory
+    match: true
+    request: {path: /home/ubuntu/.ssh/id_ed25519}
+  - name: public key page
+    match: false
+    request: {path: /settings/ssh-keys}

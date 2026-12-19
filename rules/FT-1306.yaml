@@ -1,0 +1,29 @@
+id: FT-1306
+version: 1
+name: LLM API endpoint probe
+description: >
+  Requests for OpenAI-compatible, Anthropic or Ollama API paths from a client without a session
+  cookie: someone looking for an exposed model endpoint to use on your bill (LLMjacking). Disable if
+  your app is an LLM proxy.
+severity: medium
+phase: request
+expression: >
+  !session.has_cookie &&
+  path_in(["/v1/models", "/v1/chat/completions", "/v1/completions", "/v1/messages", "/v1/embeddings", "/api/tags",
+           "/api/ps", "/api/version", "/openai/deployments/*", "/v1beta/models*", "/api/v1/models"])
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: log
+tags: [recon, llm]
+tests:
+  - name: OpenAI models listing
+    match: true
+    request: {path: /v1/models, ua: "python-requests/2.32.3"}
+  - name: Ollama tags
+    match: true
+    request: {path: /api/tags}
+  - name: logged-in user on the same path
+    match: false
+    request: {path: /v1/models}
+    session: {id: s1, has_cookie: true}

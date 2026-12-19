@@ -1,0 +1,23 @@
+id: FT-1405
+version: 1
+name: Decoy touched
+description: >
+  The request used a decoy: a planted credential, a breadcrumb URL or a gateway virtual decoy.
+  Nobody legitimate has a reason to.
+severity: high
+phase: request
+expression: >
+  decoy.hit
+evidence: [ai_agent, scanner]
+score: 1
+action: misdirect
+mode: enforce
+tags: [decoy]
+tests:
+  - name: decoy beacon
+    match: true
+    request: {path: /r/7f3a9c}
+    decoy: {hit: true, kind: beacon}
+  - name: ordinary request
+    match: false
+    request: {path: /}

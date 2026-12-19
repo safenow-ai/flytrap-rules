@@ -1,0 +1,26 @@
+id: FT-1401
+version: 1
+name: Tool-loop timing
+description: >
+  Requests arrive at the steady pace of a model's tool loop (median gap between 0.8 and 30 seconds)
+  across several paths, with no cookie. Scanners are faster, people irregular and usually cookied.
+severity: low
+phase: session
+expression: >
+  session.requests >= 5 && session.distinct_paths >= 4 && !session.has_cookie &&
+  session.median_gap_ms >= 800 && session.median_gap_ms <= 30000
+evidence: [ai_agent]
+score: 1.5
+action: log
+mode: log
+tags: [agent, timing]
+tests:
+  - name: agent pace
+    match: true
+    session: {id: s1, requests: 8, distinct_paths: 7, median_gap_ms: 4200}
+  - name: scanner burst
+    match: false
+    session: {id: s2, requests: 300, distinct_paths: 290, median_gap_ms: 35}
+  - name: browser with cookie
+    match: false
+    session: {id: s3, requests: 9, distinct_paths: 6, median_gap_ms: 5000, has_cookie: true}

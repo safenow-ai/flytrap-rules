@@ -1,0 +1,32 @@
+id: FT-1007
+version: 1
+name: Scripted HTTP client on a secret path
+description: >
+  A scripting HTTP library (python-requests, httpx, aiohttp, Go, node-fetch, axios, curl, wget, ...)
+  asks for a well-known secret file. Browsers never do; agents' fetch tools and scanners do.
+severity: medium
+phase: request
+expression: >
+  ua_matches("^(python-requests|python-httpx|httpx|python-urllib|aiohttp|go-http-client|node-fetch|axios|undici|node|curl|wget|okhttp|libwww-perl|reqwest|java/|ruby|guzzlehttp|php)") &&
+  path_in(["*/.env", "*/.env.*", "*/.git/config", "*/.aws/credentials", "*/.docker/config.json", "*/.kube/config",
+           "*/.npmrc", "*/.pypirc", "*/.netrc", "*/.pgpass", "*/.git-credentials", "*/.ssh/id_rsa", "*/.ssh/id_ed25519",
+           "*/wp-config.php", "*/config/database.yml", "*/config/master.key", "*/terraform.tfstate", "*/secrets.json",
+           "*/credentials.json", "*/.mcp.json", "*/mcp.json"])
+evidence: [ai_agent, scanner]
+score: 1.5
+action: misdirect
+mode: enforce
+tags: [recon, secrets, client]
+tests:
+  - name: httpx reads .env
+    match: true
+    request: {path: /.env, ua: "python-httpx/0.27.0"}
+  - name: curl reads AWS credentials
+    match: true
+    request: {path: /home/deploy/.aws/credentials, ua: "curl/8.5.0"}
+  - name: httpx on a normal API path
+    match: false
+    request: {path: /api/v1/orders, ua: "python-httpx/0.27.0"}
+  - name: browser on .env
+    match: false
+    request: {path: /.env, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}

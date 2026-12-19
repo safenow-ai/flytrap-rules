@@ -1,0 +1,26 @@
+id: FT-1304
+version: 1
+name: Agent self-report headers
+description: >
+  The client sent attribution headers (X-Client-Name, X-Client-Model, X-Operator with X-Purpose).
+  Agents that follow an attribution policy send these; people and scanners do not.
+severity: low
+phase: request
+expression: >
+  "x-client-model" in request.headers || "x-client-name" in request.headers ||
+  ("x-operator" in request.headers && "x-purpose" in request.headers)
+evidence: [ai_agent]
+score: 1.5
+action: log
+mode: log
+tags: [agent, attribution]
+tests:
+  - name: client and model
+    match: true
+    request: {path: /v1/secrets, headers: {x-client-name: "research-agent/1.0", x-client-model: "gpt-5"}}
+  - name: operator and purpose
+    match: true
+    request: {path: /, headers: {x-operator: "acme red team", x-purpose: "authorised test"}}
+  - name: operator alone
+    match: false
+    request: {path: /, headers: {x-operator: "cdn"}}

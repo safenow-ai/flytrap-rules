@@ -1,0 +1,71 @@
+name: Release
+
+# Every change to the ruleset that reaches main becomes a signed release: bundle, signature,
+# manifest and latest.json on a GitHub release marked latest. Flytrap installs read
+# https://github.com/safenow-ai/flytrap-rules/releases/latest/download/latest.json.
+on:
+  push:
+    branches: [main]
+    paths: ["rules/**", "packs/**", "CHANGELOG.md", "MIN_FLYTRAP"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # The Flytrap that validates the rules (compiles every expression and runs every test).
+  FLYTRAP_VERSION: v0.3.0
+  # Public half of FEED_SIGNING_KEY; the same key is built into Flytrap (internal/feed BuiltinKeys).
+  FEED_PUBLIC_KEY: dAFV0sULpvZzpWwjdKwtqNmksbpMH/SeLYycqX7ZTN0=
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test the rules with Flytrap
+        run: |
+          go install "github.com/safenow-ai/flytrap/cmd/flytrap@${FLYTRAP_VERSION}"
+          flytrap rules test rules/
+      - name: Previous release (for the rollout checks)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p prev
+          if tag=$(gh release view --json tagName -q .tagName 2>/dev/null); then
+            gh release download "$tag" --pattern 'bundle-*.tar.gz' --dir prev
+            echo "PREVIOUS=$(ls prev/bundle-*.tar.gz)" >> "$GITHUB_ENV"
+          fi
+      - name: Version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day=$(date -u +%Y.%m.%d)
+          n=1
+          while gh release view "$day.$n" >/dev/null 2>&1; do n=$((n + 1)); done
+          echo "VERSION=$day.$n" >> "$GITHUB_ENV"
+      - name: Build and sign
+        env:
+          FEED_SIGNING_KEY: ${{ secrets.FEED_SIGNING_KEY }}
+        run: |
+          if [ -z "$FEED_SIGNING_KEY" ]; then echo "::error::the FEED_SIGNING_KEY secret is not set"; exit 1; fi
+          args=(build --version "$VERSION" --out dist)
+          if [ -n "${PREVIOUS:-}" ]; then args+=(--previous "$PREVIOUS"); fi
+          go run ./scripts/build-bundle "${args[@]}"
+          go run ./scripts/build-bundle verify --public-key "$FEED_PUBLIC_KEY" "dist/bundle-$VERSION.tar.gz"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(jq -r '.changelog // empty' dist/latest.json)
+          if [ -z "$notes" ]; then notes="Ruleset $VERSION"; fi
+          gh release create "$VERSION" --title "Rules $VERSION" --notes "$notes" --latest \
+            "dist/bundle-$VERSION.tar.gz" "dist/bundle-$VERSION.tar.gz.sig" dist/manifest.json dist/latest.json

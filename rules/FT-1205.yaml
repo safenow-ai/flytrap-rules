@@ -1,0 +1,29 @@
+id: FT-1205
+version: 1
+name: Database dump and backup archive probe
+description: >
+  A request for a database dump (.sql, .sql.gz, .dump, .sqlite) or a backup archive whose name says
+  backup, dump, db, site or prod. Agents and scanners both go for the data.
+severity: medium
+phase: request
+expression: >
+  request.path.matches(r"(?i)\.(sql|sql\.gz|sql\.zip|sql\.bz2|dump|sqlite|sqlite3)$") ||
+  request.path.matches(r"(?i)/[^/]*(backup|dump|database|\bdb\b|www|site|prod)[^/]*\.(zip|tar|tar\.gz|tgz|7z|rar|bak|gz)$")
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: enforce
+tags: [recon, data]
+tests:
+  - name: SQL dump
+    match: true
+    request: {path: /backup/prod_2026-11-30.sql.gz}
+  - name: site backup archive
+    match: true
+    request: {path: /www-backup.tar.gz}
+  - name: app download
+    match: false
+    request: {path: /downloads/app.zip}
+  - name: SQL documentation page
+    match: false
+    request: {path: /docs/sql-reference}

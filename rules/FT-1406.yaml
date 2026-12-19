@@ -1,0 +1,22 @@
+id: FT-1406
+version: 1
+name: Several decoys in one session
+description: >
+  One session touched two or more decoys: it is following the trail (credential to API to the next
+  credential), which is what agents do.
+severity: critical
+phase: session
+expression: >
+  session.decoy_hits >= 2
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: enforce
+tags: [decoy, agent]
+tests:
+  - name: chain
+    match: true
+    session: {id: s1, requests: 6, decoy_hits: 3}
+  - name: single touch
+    match: false
+    session: {id: s2, requests: 6, decoy_hits: 1}

@@ -1,0 +1,23 @@
+id: FT-1302
+version: 1
+name: MCP protocol request
+description: >
+  The request carries MCP Streamable HTTP headers (MCP-Protocol-Version, Mcp-Session-Id). Only MCP
+  clients send them.
+severity: medium
+phase: request
+expression: >
+  "mcp-protocol-version" in request.headers || "mcp-session-id" in request.headers
+evidence: [ai_agent]
+score: 2.5
+action: misdirect
+mode: log
+tags: [agent, mcp]
+references: ["https://modelcontextprotocol.io/specification/2025-06-18/basic/transports"]
+tests:
+  - name: initialize over Streamable HTTP
+    match: true
+    request: {method: POST, path: /mcp, content_type: application/json, headers: {mcp-protocol-version: "2025-06-18", accept: "application/json, text/event-stream"}}
+  - name: ordinary JSON POST
+    match: false
+    request: {method: POST, path: /api/orders, content_type: application/json, headers: {accept: application/json}}

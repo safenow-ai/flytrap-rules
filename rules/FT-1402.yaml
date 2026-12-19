@@ -1,0 +1,22 @@
+id: FT-1402
+version: 1
+name: 404 fan-out
+description: >
+  Twenty or more not-found responses to one client within a minute: content discovery from a
+  wordlist.
+severity: medium
+phase: session
+expression: >
+  session.not_found_1m >= 20
+evidence: [scanner]
+score: 2
+action: tarpit
+mode: log
+tags: [scanner, recon]
+tests:
+  - name: wordlist run
+    match: true
+    session: {id: s1, requests: 80, requests_1m: 80, not_found_1m: 74}
+  - name: a few broken links
+    match: false
+    session: {id: s2, requests: 30, requests_1m: 12, not_found_1m: 2}

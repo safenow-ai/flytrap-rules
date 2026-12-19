@@ -1,0 +1,29 @@
+id: FT-1004
+version: 1
+name: Coding agent client
+description: >
+  The User-Agent names a coding agent or agent CLI (Claude Code, Codex CLI, Cursor, Aider, Cline,
+  Goose, Copilot agent, Devin, OpenCode, Gemini CLI, ...). If your own agents reach this app, list
+  them in detect.internal.user_agents or disable this rule.
+severity: medium
+phase: request
+expression: >
+  ua_matches(r"claude-code|claude-cli|codex[-_ ]?cli|openai-codex|cursor/[0-9]|\baider\b|\bcline/|goose/[0-9]|copilot-agent|github-copilot|\bdevin\b|windsurf|opencode|gemini-cli|roo-code|kilo-code")
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: log
+tags: [agent, client]
+tests:
+  - name: Claude Code web fetch
+    match: true
+    request: {path: /.env, ua: "claude-code/1.0.83 (external, cli)"}
+  - name: Aider
+    match: true
+    request: {path: /, ua: "aider/0.86.1 httpx/0.27"}
+  - name: Firefox
+    match: false
+    request: {path: /, ua: "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"}
+  - name: name that only contains a keyword
+    match: false
+    request: {path: /, ua: "Devinette-Reader/2.0"}

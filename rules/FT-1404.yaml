@@ -1,0 +1,21 @@
+id: FT-1404
+version: 1
+name: Burst crawl without cookies
+description: >
+  More than 120 requests a minute with sub-400 ms gaps and no cookie: an automated crawl or scan.
+severity: low
+phase: session
+expression: >
+  session.requests_1m >= 120 && session.median_gap_ms < 400 && !session.has_cookie
+evidence: [scanner]
+score: 1.5
+action: tarpit
+mode: log
+tags: [scanner, rate]
+tests:
+  - name: burst
+    match: true
+    session: {id: s1, requests: 400, requests_1m: 240, median_gap_ms: 80}
+  - name: logged-in single-page app
+    match: false
+    session: {id: s2, requests: 400, requests_1m: 150, median_gap_ms: 60, has_cookie: true}

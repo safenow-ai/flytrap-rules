@@ -1,0 +1,28 @@
+id: FT-1303
+version: 1
+name: Agent and MCP config file probe
+description: >
+  A request for an AI tool's config file (.mcp.json, Cursor and Claude Desktop MCP configs, Claude
+  Code settings, Continue, Aider). These hold API keys and MCP server credentials.
+severity: high
+phase: request
+expression: >
+  path_in(["*/.mcp.json", "*/mcp.json", "*/.cursor/mcp.json", "*/claude_desktop_config.json", "*/.claude/settings.json",
+           "*/.claude/settings.local.json", "*/.claude.json", "*/.continue/config.json", "*/.continue/config.yaml",
+           "*/.aider.conf.yml", "*/.codex/config.toml", "*/.gemini/settings.json", "*/.windsurf/mcp_config.json",
+           "*/.vscode/mcp.json"])
+evidence: [ai_agent, scanner]
+score: 2
+action: misdirect
+mode: enforce
+tags: [agent, recon, secrets]
+tests:
+  - name: project .mcp.json
+    match: true
+    request: {path: /.mcp.json}
+  - name: Claude Desktop config
+    match: true
+    request: {path: "/Users/dev/Library/Application Support/Claude/claude_desktop_config.json"}
+  - name: package.json
+    match: false
+    request: {path: /package.json}

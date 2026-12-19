@@ -1,0 +1,25 @@
+id: FT-1301
+version: 1
+name: MCP endpoint discovery
+description: >
+  A request for a Model Context Protocol endpoint or its discovery document (/.well-known/mcp.json,
+  /mcp, /mcp/sse). Agents look for MCP servers to call. Disable if your app serves MCP itself.
+severity: medium
+phase: request
+expression: >
+  path_in(["/.well-known/mcp*", "/mcp", "/mcp/", "/mcp/sse", "/mcp/messages*", "/api/mcp", "/api/mcp/*", "/v1/mcp*", "/mcp.json"])
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: log
+tags: [agent, mcp, recon]
+tests:
+  - name: well-known MCP document
+    match: true
+    request: {path: /.well-known/mcp.json}
+  - name: MCP SSE endpoint
+    match: true
+    request: {path: /mcp/sse}
+  - name: unrelated path with mcp in it
+    match: false
+    request: {path: /blog/what-is-mcp}

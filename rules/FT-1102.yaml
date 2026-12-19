@@ -1,0 +1,25 @@
+id: FT-1102
+version: 1
+name: Internet-wide scan service
+description: >
+  A research or attack-surface service that scans the whole internet (Censys, Shodan, Expanse,
+  LeakIX, BinaryEdge, Onyphe, ...). Background noise for any public address.
+severity: info
+phase: request
+expression: >
+  ua_matches("censys|shodan|expanse|internet-measurement|leakix|binaryedge|onyphe|netcraft|criminalip|modat|stretchoid|zoomeye|internetdb|paloaltonetworks")
+evidence: [scanner]
+score: 2
+action: log
+mode: log
+tags: [scanner, client]
+tests:
+  - name: Censys
+    match: true
+    request: {path: /, ua: "Mozilla/5.0 (compatible; CensysInspect/1.1; +https://about.censys.io/)"}
+  - name: LeakIX
+    match: true
+    request: {path: /.env, ua: "Mozilla/5.0 (l9scan/2.0.; +https://leakix.net)"}
+  - name: curl
+    match: false
+    request: {path: /, ua: "curl/8.5.0"}

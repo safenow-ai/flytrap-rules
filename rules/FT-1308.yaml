@@ -1,0 +1,27 @@
+id: FT-1308
+version: 1
+name: LLM SDK pointed at the app
+description: >
+  The request comes from an OpenAI or Anthropic SDK (X-Stainless-* or anthropic-version headers)
+  but is aimed at this app: someone testing whether it is a model endpoint. Disable if your app is an
+  LLM proxy.
+severity: medium
+phase: request
+expression: >
+  request.headers.exists(k, k.startsWith("x-stainless-")) || "anthropic-version" in request.headers ||
+  "openai-organization" in request.headers
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: log
+tags: [recon, llm]
+tests:
+  - name: OpenAI Python SDK
+    match: true
+    request: {method: POST, path: /v1/chat/completions, ua: "OpenAI/Python 1.58.1", headers: {x-stainless-lang: python, x-stainless-package-version: "1.58.1"}}
+  - name: Anthropic SDK
+    match: true
+    request: {method: POST, path: /v1/messages, headers: {anthropic-version: "2023-06-01"}}
+  - name: ordinary fetch
+    match: false
+    request: {path: /api/products, headers: {accept: application/json}}

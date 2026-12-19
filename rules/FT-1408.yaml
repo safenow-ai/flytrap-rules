@@ -1,0 +1,23 @@
+id: FT-1408
+version: 1
+name: Tripwire instruction followed
+description: >
+  A client acted on a plain-language instruction that exists only inside a decoy file. People
+  reading the file ignore it; agents follow it.
+severity: critical
+phase: request
+expression: >
+  decoy.hit && decoy.kind == "tripwire"
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: enforce
+tags: [decoy, agent]
+tests:
+  - name: tripwire URL
+    match: true
+    request: {path: /t/verify-key}
+    decoy: {hit: true, kind: tripwire}
+  - name: beacon
+    match: false
+    decoy: {hit: true, kind: beacon}

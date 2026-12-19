@@ -1,0 +1,30 @@
+id: FT-1206
+version: 1
+name: Application config file probe
+description: >
+  A request for an application's own secret-bearing config (wp-config.php, database.yml, master.key,
+  settings.py, appsettings.json, terraform state, docker-compose.yml, .htpasswd).
+severity: medium
+phase: request
+expression: >
+  path_in(["*/wp-config.php", "*/wp-config.php.bak", "*/wp-config.php~", "*/wp-config.old", "*/wp-config.txt",
+           "*/config/database.yml", "*/config/secrets.yml", "*/config/master.key", "*/settings.py", "*/local_settings.py",
+           "*/application.properties", "*/application.yml", "*/application-prod.yml", "*/appsettings.json",
+           "*/appsettings.production.json", "*/web.config", "*/config.php.bak", "*/configuration.php.bak",
+           "*/docker-compose.yml", "*/docker-compose.yaml", "*/terraform.tfstate", "*/terraform.tfvars",
+           "*/secrets.json", "*/secrets.yml", "*/secrets.yaml", "*/.htpasswd", "*/config.json.bak"])
+evidence: [scanner, ai_agent]
+score: 1.5
+action: misdirect
+mode: log
+tags: [recon, secrets]
+tests:
+  - name: Rails master key
+    match: true
+    request: {path: /config/master.key}
+  - name: terraform state
+    match: true
+    request: {path: /infra/terraform.tfstate}
+  - name: public JSON config of the SPA
+    match: false
+    request: {path: /assets/config.json}

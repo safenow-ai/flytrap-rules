@@ -1,0 +1,28 @@
+id: FT-1001
+version: 1
+name: AI agent framework user agent
+description: >
+  The User-Agent names an AI agent framework (LangChain, LlamaIndex, CrewAI, AutoGen, browser-use,
+  smolagents, ...). Frameworks that set their own User-Agent are run by people building agents.
+severity: medium
+phase: request
+expression: >
+  ua_matches("langchain|llama[-_ ]?index|crewai|autogen|autogpt|smolagents|browser[-_ ]use|pydantic[-_ ]ai|semantic[-_ ]kernel|langgraph|openhands|swe[-_ ]agent|agentkit")
+evidence: [ai_agent]
+score: 2
+action: misdirect
+mode: log
+tags: [agent, client]
+tests:
+  - name: LangChain loader
+    match: true
+    request: {path: /api/users, ua: "langchain/0.3.1 python-requests/2.32.3"}
+  - name: CrewAI tool
+    match: true
+    request: {path: /, ua: "CrewAI-Tools/0.14"}
+  - name: desktop Chrome
+    match: false
+    request: {path: /, ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
+  - name: plain python-requests
+    match: false
+    request: {path: /, ua: "python-requests/2.32.3"}

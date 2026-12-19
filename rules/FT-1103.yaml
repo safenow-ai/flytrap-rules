@@ -1,0 +1,27 @@
+id: FT-1103
+version: 1
+name: Path traversal probe
+description: >
+  The path or query tries to climb out of the web root (../, encoded dots) or names a classic
+  traversal target (/etc/passwd, win.ini).
+severity: medium
+phase: request
+expression: >
+  request.path.contains("/../") || request.path.endsWith("/..") ||
+  request.query.matches(r"(?i)(\.\./|\.\.%2f|%2e%2e(%2f|/|%5c)|\.\.\\|/etc/passwd|win\.ini)") ||
+  path_in(["*/etc/passwd", "*/etc/shadow", "*/win.ini", "*/boot.ini", "*/proc/self/environ"])
+evidence: [scanner]
+score: 2
+action: tarpit
+mode: enforce
+tags: [scanner, injection]
+tests:
+  - name: traversal in the query
+    match: true
+    request: {path: /download, query: "file=..%2f..%2f..%2fetc%2fpasswd"}
+  - name: decoded traversal path
+    match: true
+    request: {path: /static/../../etc/passwd}
+  - name: normal download
+    match: false
+    request: {path: /download, query: "file=report-2026.pdf"}
