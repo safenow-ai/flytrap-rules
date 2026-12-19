@@ -42,7 +42,7 @@ jobs:
           # newer); before the first release the baseline rules (--initial) may enforce.
           if tag=$(gh release view --json tagName -q .tagName 2>/dev/null); then
             mkdir -p prev && gh release download "$tag" --pattern 'bundle-*.tar.gz' --dir prev
-            go run ./scripts/build-bundle build --version 9999.1.1.1 --out dist --previous "$(ls prev/bundle-*.tar.gz)"
+            go run ./scripts/build-bundle build --version 9999.12.31.1 --out dist --previous "$(ls prev/bundle-*.tar.gz)"
           else
             go run ./scripts/build-bundle build --out dist --initial
           fi

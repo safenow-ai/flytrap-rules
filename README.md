@@ -150,7 +150,7 @@ Check a change locally:
 ```sh
 go install github.com/safenow-ai/flytrap/cmd/flytrap@latest
 flytrap rules test rules/                                   # compile every rule and run its tests
-go run ./scripts/build-bundle build --version 9999.1.1.1 --out dist --previous <latest bundle>   # structure and rollout checks (unsigned; any newer version)
+go run ./scripts/build-bundle build --version 9999.12.31.1 --out dist --previous <latest bundle>   # structure and rollout checks (unsigned; any newer version)
 ```
 
 To try a rule against your own traffic first, copy it into `$FLYTRAP_HOME/rules/custom/` with a `C-` ID; custom rules load without a signature. Found a false positive or a way past a rule? See [CONTRIBUTING.md](CONTRIBUTING.md). A way to make Flytrap accept a ruleset that wasn't signed here is a vulnerability: see [SECURITY.md](SECURITY.md).
