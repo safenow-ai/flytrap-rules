@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img alt="Flytrap rules: managed rules, signed and updated daily." src="docs/assets/banner-light.svg" width="100%">
+  </picture>
+</p>
+
 # flytrap-rules
 
 The managed rules for [Flytrap](https://github.com/safenow-ai/flytrap): the rules feed every Flytrap
@@ -80,3 +87,5 @@ Flytrap's `rules/` as `baseline.tar.gz` and `baseline.tar.gz.sig`.
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+<p align="center"><img src="docs/assets/logo.svg" width="56" alt=""></p>
