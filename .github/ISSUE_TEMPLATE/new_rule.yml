@@ -1,0 +1,30 @@
+name: Rule proposal
+description: A behaviour that tells an attacker apart from everyone else, or a request a rule should catch but doesn't.
+labels: [rule]
+body:
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What should be caught
+      description: The behaviour, with example requests (method, path, headers) or a session (what happened, in what order, how fast).
+    validations:
+      required: true
+  - type: textarea
+    id: benign
+    attributes:
+      label: What must not be caught
+      description: The closest legitimate traffic. A rule is only as good as the real users it leaves alone.
+    validations:
+      required: true
+  - type: dropdown
+    id: action
+    attributes:
+      label: Suggested action
+      options: [log, misdirect, tarpit]
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules for rules
+      options:
+        - label: The rule only observes requests to the operator's own app; it never acts on the client's machine
+          required: true

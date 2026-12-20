@@ -1,0 +1,32 @@
+name: False positive
+description: A managed rule matched a real user, client or legitimate agent.
+labels: [false-positive]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      placeholder: FT-1106
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: The request
+      description: Method, path, user agent and any headers the rule looks at. Redact anything private (tokens, cookies, personal data).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who sent it
+      description: What the client really was (a browser, a monitoring service, your own agent...) and why the request is normal for your app.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Ruleset and Flytrap versions
+      description: From `flytrap rules status` and `flytrap version`.
+      placeholder: ruleset 2026.12.19.1, flytrap 0.3.0

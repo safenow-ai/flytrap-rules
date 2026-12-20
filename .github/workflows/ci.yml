@@ -25,6 +25,11 @@ jobs:
           out="$(gofmt -l .)"
           if [ -n "$out" ]; then echo "$out"; exit 1; fi
       - run: go vet ./...
+      - name: Every rule is listed in the README
+        run: |
+          missing=""
+          for f in rules/FT-*.yaml; do id=$(basename "$f" .yaml); grep -F "[\`$id\`]" README.md >/dev/null || missing="$missing $id"; done
+          if [ -n "$missing" ]; then echo "::error::add to the README's rule table:$missing"; exit 1; fi
       - name: Test the rules with Flytrap
         run: |
           go install "github.com/safenow-ai/flytrap/cmd/flytrap@${FLYTRAP_VERSION}"
@@ -33,11 +38,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Compare with the latest release, as the release job does; before the first release the
-          # baseline rules (--initial) may enforce.
+          # Compare with the latest release, as the release job does (a throwaway version that is always
+          # newer); before the first release the baseline rules (--initial) may enforce.
           if tag=$(gh release view --json tagName -q .tagName 2>/dev/null); then
             mkdir -p prev && gh release download "$tag" --pattern 'bundle-*.tar.gz' --dir prev
-            go run ./scripts/build-bundle build --out dist --previous "$(ls prev/bundle-*.tar.gz)"
+            go run ./scripts/build-bundle build --version 9999.12.31.1 --out dist --previous "$(ls prev/bundle-*.tar.gz)"
           else
             go run ./scripts/build-bundle build --out dist --initial
           fi

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (signature bypass, a way past every rule)
+    url: https://github.com/safenow-ai/flytrap-rules/security/advisories/new
+    about: Please report vulnerabilities privately, not as public issues.
+  - name: Flytrap itself (gateway, console, decoys)
+    url: https://github.com/safenow-ai/flytrap/issues/new/choose
+    about: Bugs and ideas for Flytrap go to the Flytrap repository.
